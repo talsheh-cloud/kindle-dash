@@ -8,11 +8,59 @@ import argparse
 import datetime as dt
 import json
 import os
+import re
 import sys
 
 import requests
 
 import render  # reuses fetch_weather / load_events / demo helpers
+
+
+HEBCAL = ("https://www.hebcal.com/hebcal?v=1&cfg=ics&maj=on&min=on&mod=on&i=on&lg=he&geo=none"
+          "&month=x&year=%d")
+_NIKUD = re.compile("[\u0591-\u05C7]")
+
+
+def parse_hebcal(text):
+    """Very small ICS reader for Hebcal feeds: yields (date, title) for all-day events."""
+    lines = []
+    for raw in text.replace("\r\n", "\n").split("\n"):
+        if raw[:1] in (" ", "\t") and lines:
+            lines[-1] += raw[1:]
+        else:
+            lines.append(raw)
+    out, cur = [], None
+    for ln in lines:
+        if ln == "BEGIN:VEVENT":
+            cur = {}
+        elif ln == "END:VEVENT":
+            if cur and "date" in cur and "title" in cur:
+                out.append((cur["date"], cur["title"]))
+            cur = None
+        elif cur is not None:
+            if ln.startswith("SUMMARY"):
+                cur["title"] = _NIKUD.sub("", ln.split(":", 1)[1]).replace("\\,", ",").strip()
+            elif ln.startswith("DTSTART"):
+                v = ln.split(":", 1)[1].strip()
+                if len(v) == 8:
+                    cur["date"] = dt.date(int(v[:4]), int(v[4:6]), int(v[6:8]))
+    return out
+
+
+def fetch_holidays(today, days):
+    last = today + dt.timedelta(days=days - 1)
+    seen, res = set(), []
+    for year in sorted({today.year, last.year}):
+        try:
+            r = requests.get(HEBCAL % year, timeout=30)
+            r.raise_for_status()
+            for d, title in parse_hebcal(r.text):
+                if today <= d <= last and (d, title) not in seen:
+                    seen.add((d, title))
+                    res.append((d, title))
+        except Exception as e:
+            print("holidays unavailable:", repr(e), file=sys.stderr)
+    return sorted(res)
 
 
 def fetch_air_hourly():
@@ -37,7 +85,7 @@ def demo_air(days):
     return {"current": {"european_aqi": 34, "pm2_5": 11.2}, "hourly": hourly}
 
 
-def build(now, weather, air, events):
+def build(now, weather, air, events, holidays=()):
     cur, daily, hourly = weather["current"], weather["daily"], weather["hourly"]
     out_days = []
     for k, date in enumerate(daily["time"][:6]):
@@ -74,6 +122,10 @@ def build(now, weather, air, events):
             "events": [],
         })
     by_date = {d["date"]: d for d in out_days}
+    for day, title in holidays:
+        d = by_date.get(day.isoformat())
+        if d:
+            d["events"].append({"allday": True, "time": "", "title": title, "holiday": True})
     for day, all_day, start, title in events:
         d = by_date.get(day.isoformat())
         if d:
@@ -101,10 +153,12 @@ def main():
         weather, _ = render.demo_weather(now)
         air = demo_air(weather["daily"]["time"])
         events = render.sort_events(render.demo_events(now.date()))
+        holidays = [(now.date() + dt.timedelta(days=1), "חנוכה: ח' נרות")]
     else:
         weather, _ = render.fetch_weather()
         air = fetch_air_hourly()
         events = []
+        holidays = fetch_holidays(now.date(), 6) if os.environ.get("HOLIDAYS", "1") != "0" else []
         sources = os.environ.get("CALENDAR_ICS_URL", "").split()
         if sources:
             try:
@@ -116,7 +170,7 @@ def main():
         else:
             cal = {"status": "none"}
 
-    data = build(now, weather, air, events)
+    data = build(now, weather, air, events, holidays)
     data["calendar"] = cal
     print("calendar:", cal)
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
