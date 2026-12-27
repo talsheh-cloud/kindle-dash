@@ -28,7 +28,9 @@ jobs:
         env:
           CALENDAR_ICS_URL: ${{ secrets.CALENDAR_ICS_URL }}
           DASH_TOKEN: ${{ secrets.DASH_TOKEN }}
-        run: python render.py --out "site/${DASH_TOKEN:-dash}/dashboard.png"
+        run: |
+          python render.py --out "site/${DASH_TOKEN:-dash}/dashboard.png"
+          python build_data.py --out "site/${DASH_TOKEN:-dash}/data.js"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
