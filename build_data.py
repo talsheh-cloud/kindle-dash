@@ -217,7 +217,7 @@ def main():
     print("wrote", args.out)
     # publish the Kindle app code next to data.js so the app can self-update
     here = os.path.dirname(os.path.abspath(__file__))
-    for name in ("app.js", "app.css", "math.js", "math.css", "hp.js", "hp.css"):
+    for name in ("app.js", "app.css", "math.js", "math.css", "hp.js", "hp.css", "world.js", "world.css"):
         src = os.path.join(here, name)
         if os.path.exists(src):
             shutil.copy(src, os.path.join(os.path.dirname(os.path.abspath(args.out)), name))
