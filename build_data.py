@@ -63,6 +63,42 @@ def fetch_holidays(today, days):
     return sorted(res)
 
 
+# Israeli Ministry of Education vacations, school year 5787 (2026-27): (first day, last day, name)
+VACATIONS = [
+    (dt.date(2026, 12, 6), dt.date(2026, 12, 12), "חופשת חנוכה"),
+    (dt.date(2027, 3, 23), dt.date(2027, 3, 24), "חופשת פורים"),
+    (dt.date(2027, 4, 13), dt.date(2027, 4, 28), "חופשת פסח"),
+    (dt.date(2027, 5, 12), dt.date(2027, 5, 12), "יום העצמאות - אין לימודים"),
+    (dt.date(2027, 6, 10), dt.date(2027, 6, 11), "חופשת שבועות"),
+    (dt.date(2027, 6, 21), dt.date(2027, 6, 30), "החופש הגדול - חטיבות ותיכון"),
+    (dt.date(2027, 7, 1), dt.date(2027, 8, 31), "החופש הגדול"),
+]
+# Extra single days (school is in session): (date, title)
+SPECIAL_DAYS = [
+    (dt.date(2027, 5, 11), "יום הזיכרון - לימודים עד 12:00"),
+]
+
+
+def fixed_days(today, days):
+    """Christmas, civil New Year and Israeli school vacations inside the window."""
+    last = today + dt.timedelta(days=days - 1)
+    res = []
+    for y in {today.year, last.year}:
+        res += [(dt.date(y, 12, 24), "ערב חג המולד"), (dt.date(y, 12, 25), "חג המולד"),
+                (dt.date(y, 12, 31), "ערב ראש השנה האזרחית (סילבסטר)"),
+                (dt.date(y, 1, 1), "ראש השנה האזרחית")]
+    for a, b, name in VACATIONS:
+        d = a
+        while d <= b:
+            res.append((d, name))
+            d += dt.timedelta(days=1)
+        back = b + dt.timedelta(days=1)
+        if name != "החופש הגדול":
+            res.append((back, "חוזרים ללימודים"))
+    res += SPECIAL_DAYS
+    return sorted(x for x in res if today <= x[0] <= last)
+
+
 def fetch_air_hourly():
     try:
         r = requests.get("https://air-quality-api.open-meteo.com/v1/air-quality", timeout=30, params={
@@ -159,6 +195,7 @@ def main():
         air = fetch_air_hourly()
         events = []
         holidays = fetch_holidays(now.date(), 6) if os.environ.get("HOLIDAYS", "1") != "0" else []
+        holidays = sorted(holidays + fixed_days(now.date(), 6))
         sources = os.environ.get("CALENDAR_ICS_URL", "").split()
         if sources:
             try:
