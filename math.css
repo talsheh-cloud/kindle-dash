@@ -1,0 +1,20 @@
+html, body { margin: 0; padding: 0; background: #fff; color: #000; }
+body { font-family: "Amazon Ember", Arial, Helvetica, sans-serif; font-size: 28px; padding: 0.5em 0.8em; -webkit-text-size-adjust: none; }
+table { border-collapse: collapse; width: 100%; }
+td { vertical-align: middle; padding: 0; }
+.hd { border-bottom: 3px solid #aaa; margin-bottom: 0.6em; }
+.hd .ht { text-align: right; font-size: 1.2em; font-weight: bold; padding: 0.3em 0; }
+.hd .hl { width: 30%; text-align: left; }
+.btn { border: 4px solid #000; border-radius: 0.5em; text-align: center; padding: 0.5em 0.3em; margin: 0.4em 0; font-size: 1em; }
+.btn.big { font-size: 1.15em; padding: 0.7em 0.3em; }
+.btn.sm { display: inline-block; font-size: 0.8em; padding: 0.2em 0.7em; margin: 0; }
+.btn .sub { font-size: 0.65em; color: #444; font-weight: normal; }
+.grid { text-align: center; }
+.tb { display: inline-block; width: 28%; margin: 1.2%; border: 4px solid #000; border-radius: 0.5em; font-size: 2em; font-weight: bold; padding: 0.5em 0; }
+.tb.wide { width: 60%; }
+.q { direction: ltr; text-align: center; font-size: 3.2em; font-weight: bold; margin: 0.5em 0 0.1em 0; }
+.fb { text-align: center; font-size: 1.1em; min-height: 1.4em; margin-bottom: 0.4em; }
+.ansgrid { text-align: center; }
+.ans { display: inline-block; width: 42%; margin: 1.5%; border: 4px solid #000; border-radius: 0.5em; font-size: 2.2em; font-weight: bold; padding: 0.6em 0; }
+.ans.good { background: #000; color: #fff; }
+.ans.bad { border-style: dashed; color: #777; text-decoration: line-through; }
