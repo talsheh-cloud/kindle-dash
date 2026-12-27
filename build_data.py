@@ -96,6 +96,7 @@ def main():
     args = ap.parse_args()
 
     now = dt.datetime.now(render.TZ)
+    cal = {"status": "ok", "count": 0}
     if args.demo:
         weather, _ = render.demo_weather(now)
         air = demo_air(weather["daily"]["time"])
@@ -108,10 +109,16 @@ def main():
         if sources:
             try:
                 events = render.sort_events(render.load_events(sources, now.date(), 6))
+                cal = {"status": "ok", "count": len(events)}
             except Exception as e:
-                print("calendar error:", e, file=sys.stderr)
+                print("calendar error:", repr(e), file=sys.stderr)
+                cal = {"status": "error", "msg": repr(e)[:90]}
+        else:
+            cal = {"status": "none"}
 
     data = build(now, weather, air, events)
+    data["calendar"] = cal
+    print("calendar:", cal)
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
     with open(args.out, "w", encoding="utf-8") as f:
         f.write("window.DASH = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n")
