@@ -1,0 +1,52 @@
+/* All sizes are in em; script.js sets body font-size from the screen width. */
+html, body { margin: 0; padding: 0; background: #fff; color: #000; }
+body { font-family: "Amazon Ember", Arial, Helvetica, sans-serif; font-size: 40px; padding: 0.5em 1em 0.5em 1em;
+       -webkit-text-size-adjust: none; }
+table { border-collapse: collapse; width: 100%; }
+td { padding: 0; vertical-align: top; }
+
+.top { margin-bottom: 0.4em; border-bottom: 3px solid #aaa; }
+.topr { text-align: right; }
+.topl { text-align: left; width: 28%; }
+.dayname { font-size: 2.2em; font-weight: bold; line-height: 1.1; }
+.date { font-size: 0.95em; color: #555; padding-bottom: 0.3em; }
+.city { font-size: 1.5em; font-weight: bold; }
+.small { font-size: 0.7em; color: #666; }
+
+.tabs { margin: 0.3em 0 0.6em 0; }
+.tabs td { text-align: center; border: 3px solid #999; padding: 0.35em 0; width: 16.6%; }
+.tabs td.sel { background: #000; color: #fff; border-color: #000; }
+.tabs .tl { font-size: 0.85em; font-weight: bold; }
+.tabs .td2 { font-size: 0.6em; }
+
+.hero td { vertical-align: middle; }
+.heroicon { width: 32%; text-align: left; }
+.heroicon img { width: 4.2em; height: 4.2em; }
+.heroin { text-align: right; }
+.temp { font-size: 4.6em; font-weight: bold; line-height: 1; }
+.desc { font-size: 1.1em; }
+.sub { font-size: 0.85em; color: #444; }
+
+.stats { margin-top: 0.4em; border-top: 3px solid #bbb; border-bottom: 3px solid #bbb; }
+.stats td { text-align: center; padding: 0.3em 0; width: 25%; }
+.sv { font-size: 1.25em; font-weight: bold; }
+.sl { font-size: 0.65em; color: #666; }
+
+.line { font-size: 0.95em; padding: 0.35em 0; border-bottom: 3px solid #bbb; }
+
+.sec { font-size: 0.8em; font-weight: bold; margin: 0.5em 0 0.2em 0; }
+.bars td { height: 5.2em; vertical-align: bottom; text-align: center; width: 4.1%; }
+.bar { width: 70%; margin: 0 auto; background: #555; }
+.bar.hi { background: #000; }
+.bar.past { background: #bbb; }
+.hl td { text-align: left; font-size: 0.7em; width: 12.5%; padding-top: 0.15em; }
+.hl .hh { color: #666; }
+.hl b { font-size: 1.2em; }
+
+.cal { margin-top: 0.3em; border-top: 3px solid #bbb; }
+.cal td { padding: 0.12em 0; font-size: 0.95em; }
+.cal .ct { width: 20%; font-weight: bold; text-align: right; white-space: nowrap; }
+.cal .cn { text-align: right; }
+.msg { font-size: 1em; color: #555; margin-top: 1em; }
+
+.rbtn { display: inline-block; margin-top: 0.4em; padding: 0.3em 1em; border: 0.15em solid #000; border-radius: 0.5em; font-weight: bold; font-size: 1.1em; }

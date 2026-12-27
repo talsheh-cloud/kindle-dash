@@ -9,6 +9,7 @@ import datetime as dt
 import json
 import os
 import re
+import shutil
 import sys
 
 import requests
@@ -214,6 +215,13 @@ def main():
     with open(args.out, "w", encoding="utf-8") as f:
         f.write("window.DASH = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n")
     print("wrote", args.out)
+    # publish the Kindle app code next to data.js so the app can self-update
+    here = os.path.dirname(os.path.abspath(__file__))
+    for name in ("app.js", "app.css"):
+        src = os.path.join(here, name)
+        if os.path.exists(src):
+            shutil.copy(src, os.path.join(os.path.dirname(os.path.abspath(args.out)), name))
+            print("published", name)
 
 
 if __name__ == "__main__":
