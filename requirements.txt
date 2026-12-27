@@ -1,0 +1,6 @@
+pillow
+requests
+python-bidi
+icalendar
+recurring-ical-events
+tzdata
